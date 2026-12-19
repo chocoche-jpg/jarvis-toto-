@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="자비스 토토" />
+  <title>자비스 승무패 76회차 1~10명 변수 탐색기</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b1120'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%2310b981' fill-opacity='0.18' stroke='%2310b981' stroke-width='6'/%3E%3Ctext x='64' y='82' text-anchor='middle' font-family='sans-serif' font-size='60' font-weight='800' fill='%2334d399'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230b1120'/%3E%3Ccircle cx='90' cy='90' r='62' fill='%2310b981' fill-opacity='0.2' stroke='%2310b981' stroke-width='8'/%3E%3Ctext x='90' y='115' text-anchor='middle' font-family='sans-serif' font-size='84' font-weight='800' fill='%2334d399'%3EJ%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #172033;
+      --border: #243047;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --purple: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: #34d399;
+    }
+
+    .carryover-badge {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 9px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.4px;
+    }
+
+    .stat-value.accent { color: #34d399; }
+    .stat-value.warn { color: #fbbf24; }
+    .stat-value.danger { color: #f87171; }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-banner {
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .status-banner.gold {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .status-banner.mid {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fbbf24;
+    }
+
+    .status-banner.high {
+      background: rgba(239, 68, 68, 0.13);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+    }
+
+    /* Slider Card */
+    .slider-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .slider-top .label { color: var(--muted); }
+    .slider-top .val { font-weight: 700; color: #e2e8f0; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #10b981;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    .pool-note {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .presets::-webkit-scrollbar { display: none; }
+
+    .preset-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    .preset-btn.gold-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+
+    .preset-btn.danger-btn {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Tabs */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-group {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1f2937;
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .edit-toggle {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .edit-toggle.on {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    /* Match Cards */
+    .match-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      gap: 6px;
+    }
+
+    .match-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .match-num {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .match-mark-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .match-teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 9px;
+      gap: 6px;
+    }
+
+    .match-teams .rank {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .match-teams .vs {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .pick-btn {
+      border: 1px solid #2b3852;
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 11px;
+      padding: 9px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.08s ease;
+    }
+
+    .pick-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pick-head {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .pick-head .odd {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-left: 2px;
+    }
+
+    .pick-pct {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pick-btn.sel-home {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .pick-btn.sel-draw {
+      background: #f59e0b;
+      border-color: #fcd34d;
+      color: #111827;
+    }
+
+    .pick-btn.sel-away {
+      background: #7c3aed;
+      border-color: #c4b5fd;
+      color: #fff;
+    }
+
+    .edit-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .edit-input {
+      width: 100%;
+      background: #090e1a;
+      border: 1px solid #f59e0b;
+      color: #fef3c7;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .arb-line {
+      font-size: 11.5px;
+      color: #93c5fd;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .foreign-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+
+    .tag.lock {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .tag.track3 {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .tag.safe {
+      background: var(--green-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    /* Combination Extractor Tab */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--green-soft);
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .combo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+
+    .combo-card.gold {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card));
+    }
+
+    .combo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      gap: 6px;
+    }
+
+    .combo-winners {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .combo-winners.mid { color: #fbbf24; }
+    .combo-winners.low { color: #f87171; }
+
+    .combo-payout {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .combo-marks {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 3px;
+      margin-bottom: 7px;
+    }
+
+    .mark-cell {
+      text-align: center;
+      padding: 4px 0;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .mark-cell.m-home { background: rgba(37, 99, 235, 0.35); color: #93c5fd; }
+    .mark-cell.m-draw { background: rgba(245, 158, 11, 0.32); color: #fcd34d; }
+    .mark-cell.m-away { background: rgba(139, 92, 246, 0.35); color: #ddd6fe; }
+
+    .combo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-copy {
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .action-btn.secondary {
+      background: #132a27;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(14px);
+      background: #10b981;
+      color: #052e16;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">J</div>
+        <div class="brand-title">자비스 승무패 <span>76회차</span></div>
+      </div>
+      <div class="carryover-badge">이월금 4억 7,723만 원</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">조합 / 구매액</div>
+        <div class="stat-value" id="statCombos">64조합</div>
+        <div class="stat-sub" id="statCost">64,000원</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">1등 예상 인원</div>
+        <div class="stat-value accent" id="statRange">-</div>
+        <div class="stat-sub" id="statMedian">중앙값 -</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🎯 1~10명 구간</div>
+        <div class="stat-value accent" id="statGoldCount">-</div>
+        <div class="stat-sub" id="statGoldPct">-</div>
+      </div>
+    </div>
+
+    <div class="status-banner" id="statusBanner">계산 중...</div>
+
+    <div class="slider-card">
+      <div class="slider-top">
+        <span class="label">예상 발매량</span>
+        <span class="val" id="volLabel">300만 표 (30.0억 원)</span>
+      </div>
+      <input type="range" id="volSlider" min="100" max="600" step="10" value="300" />
+      <div class="pool-note">
+        <span>1등 총 환급 풀(이월 포함)</span>
+        <span id="poolEstimate">약 12.3억 원</span>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button class="preset-btn active" data-preset="jarvis64">자비스 64조합</button>
+      <button class="preset-btn" data-preset="compact32">32조합 압축</button>
+      <button class="preset-btn gold-btn" data-preset="autoGold">🎯 1~10명 자동추천</button>
+      <button class="preset-btn" data-preset="public14">대중 정배 14단통</button>
+      <button class="preset-btn danger-btn" data-preset="reset">초기화</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="tab-group">
+        <button class="tab-btn active" id="tabBoard">📋 14경기 마킹판</button>
+        <button class="tab-btn" id="tabCombos">🎯 1~10명 조합 추출</button>
+      </div>
+      <button class="edit-toggle" id="editVoteBtn">국투수정 OFF</button>
+    </div>
+
+    <div id="boardView"></div>
+    <div id="combosView" style="display:none;"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="action-btn primary" id="copySummaryBtn">📋 마킹 요약 1줄 복사</button>
+      <button class="action-btn secondary" id="switchViewBtn">조합 분석 →</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사되었습니다</div>
+
+  <script>
+    const STORAGE_KEY = "jarvis_toto_76_v1";
+    const CARRYOVER_KRW = 477230000; // 4억 7,723만 원
+    const MAX_ENUM_COMBOS = 2048;
+
+    const DEFAULT_MATCHES = [
+      {
+        id: 1, league: "세리에A", time: "12/19 23:00",
+        home: "사수올로", homeRank: "17위", away: "파르마", awayRank: "18위",
+        odds: [1.72, 3.45, 3.60],
+        foreign: "해외 ▼1.85 / ▼3.50 / ▼4.33",
+        votes: [43.1, 38.9, 18.0],
+        arb: "아브월드 홈72.8% 무20.6% 원6.6% (£28,611)",
+        tags: [{ t: "#트랙3_무분리", c: "track3" }, { t: "#락_무20.6%", c: "lock" }]
+      },
+      {
+        id: 2, league: "EPL", time: "12/20 00:00",
+        home: "본머스", homeRank: "11위", away: "코번트리", awayRank: "15위",
+        odds: [1.31, 4.45, 6.20],
+        foreign: "해외 ▼1.38 / ▼5.00 / ▼7.50",
+        votes: [79.1, 13.1, 7.8],
+        arb: "아브월드 홈70.2% 무20.2% 원9.5% (£37,440)",
+        tags: [{ t: "#트랙3제외_무배당(5.20)", c: "safe" }, { t: "#정배축", c: "safe" }]
+      },
+      {
+        id: 3, league: "EPL", time: "12/20 00:00",
+        home: "리즈", homeRank: "7위", away: "풀럼", awayRank: "16위",
+        odds: [1.69, 3.35, 3.85],
+        foreign: "해외 ▼1.80 / ▼3.70 / ▼4.33",
+        votes: [62.5, 25.0, 12.5],
+        arb: "아브월드 홈81.8% 무9.8% 원8.4% (£57,962)",
+        tags: [{ t: "#락해제(무9.8%)", c: "safe" }, { t: "#홈쏠림81.8%", c: "safe" }]
+      },
+      {
+        id: 4, league: "세리에A", time: "12/20 02:00",
+        home: "AC밀란", homeRank: "3위", away: "코모", awayRank: "5위",
+        odds: [2.26, 3.35, 2.45],
+        foreign: "해외 ▼2.50 / 3.40 / ▲2.75",
+        votes: [50.7, 28.1, 21.1],
+        arb: "아브월드 홈20.8% 무25.6% 원53.6% (£44,860)",
+        tags: [{ t: "#트랙3_무분리", c: "track3" }, { t: "#락_정배금지(무25.6%)", c: "lock" }, { t: "#밀란함정1순위", c: "lock" }]
+      },
+      {
+        id: 5, league: "EPL", time: "12/20 02:30",
+        home: "리버풀", homeRank: "4위", away: "토트넘", awayRank: "12위",
+        odds: [1.72, 3.65, 3.40],
+        foreign: "해외 ▲1.85 / 3.80 / ▼4.00",
+        votes: [72.4, 16.8, 10.8],
+        arb: "아브월드 홈74.1% 무13.7% 원12.3% (£100,526)",
+        tags: [{ t: "#락_정배금지(무13.7%)", c: "lock" }, { t: "#해외역행▲1.85", c: "lock" }]
+      },
+      {
+        id: 6, league: "세리에A", time: "12/20 04:45",
+        home: "AS로마", homeRank: "4위", away: "유벤투스", awayRank: "7위",
+        odds: [1.76, 3.55, 3.35],
+        foreign: "해외 ▼1.90 / ▼3.60 / ▼3.90",
+        votes: [47.3, 35.1, 17.6],
+        arb: "아브월드 홈72.0% 무10.1% 원17.9% (£66,130)",
+        tags: [{ t: "#무주의(10.1%)", c: "track3" }, { t: "#해외홈지지", c: "safe" }]
+      },
+      {
+        id: 7, league: "세리에A", time: "12/20 20:30",
+        home: "피오렌티나", homeRank: "16위", away: "볼로냐", awayRank: "8위",
+        odds: [2.09, 3.25, 2.75],
+        foreign: "해외 ▼2.25 / ▼3.30 / ▼3.25",
+        votes: [26.1, 33.7, 40.2],
+        arb: "아브월드 홈55.5% 무31.0% 원13.5% (£6,875)",
+        tags: [{ t: "#저유동성_수급무시", c: "" }, { t: "#역대중홈정배", c: "track3" }]
+      },
+      {
+        id: 8, league: "EPL", time: "12/20 23:00",
+        home: "노팅엄", homeRank: "14위", away: "에버턴", awayRank: "13위",
+        odds: [1.96, 3.15, 3.10],
+        foreign: "해외 ▼2.10 / ▼3.30 / ▼3.50",
+        votes: [34.3, 37.7, 28.0],
+        arb: "아브월드 홈47.9% 무35.6% 원16.4% (£11,381)",
+        tags: [{ t: "#트랙3_무분리", c: "track3" }, { t: "#락_무35.6%", c: "lock" }]
+      },
+      {
+        id: 9, league: "EPL", time: "12/20 23:00",
+        home: "선덜랜드", homeRank: "17위", away: "C.팰리스", awayRank: "20위",
+        odds: [2.14, 3.15, 2.75],
+        foreign: "해외 ▼2.30 / ▼3.30 / ▼3.20",
+        votes: [37.6, 36.0, 26.4],
+        arb: "아브월드 홈36.3% 무55.0% 원8.7% (£21,530)",
+        tags: [{ t: "#트랙3_무분리", c: "track3" }, { t: "#무자금55.0%", c: "lock" }, { t: "#2일리턴매치", c: "" }]
+      },
+      {
+        id: 10, league: "세리에A", time: "12/20 23:00",
+        home: "토리노", homeRank: "13위", away: "칼리아리", awayRank: "12위",
+        odds: [1.86, 3.20, 3.35],
+        foreign: "해외 ▲2.00 / ▼3.25 / ▼4.20",
+        votes: [52.6, 28.0, 19.4],
+        arb: "아브월드 홈83.9% 무10.9% 원5.3% (£15,263)",
+        tags: [{ t: "#무주의(10.9%)", c: "track3" }, { t: "#해외역행▲2.00", c: "lock" }]
+      },
+      {
+        id: 11, league: "세리에A", time: "12/20 23:00",
+        home: "베네치아", homeRank: "19위", away: "몬차", awayRank: "14위",
+        odds: [2.07, 3.30, 2.75],
+        foreign: "해외 ▲2.31 / ▲3.42 / ▲3.32",
+        votes: [29.2, 29.2, 41.6],
+        arb: "아브월드 홈18.4% 무75.7% 원5.9% (£4,897)",
+        tags: [{ t: "#저유동성_수급무시", c: "" }, { t: "#역대중홈정배", c: "track3" }]
+      },
+      {
+        id: 12, league: "EPL", time: "12/21 01:30",
+        home: "아스널", homeRank: "1위", away: "맨유", awayRank: "19위",
+        odds: [1.29, 4.65, 6.30],
+        foreign: "해외 ▲1.40 / ▲5.60 / ▲7.30",
+        votes: [83.4, 10.1, 6.5],
+        arb: "아브월드 홈59.4% 무9.6% 원31.1% (£43,769)",
+        tags: [{ t: "#핵심단통축", c: "safe" }, { t: "#무안정(9.6%)", c: "safe" }]
+      },
+      {
+        id: 13, league: "세리에A", time: "12/21 02:00",
+        home: "제노아", homeRank: "11위", away: "우디네세", awayRank: "20위",
+        odds: [2.10, 3.00, 2.95],
+        foreign: "해외 2.30 / 3.00 / 3.50",
+        votes: [61.7, 25.0, 13.3],
+        arb: "아브월드 홈16.6% 무83.0% 원0.4% (£3,195)",
+        tags: [{ t: "#저유동성_수급무시", c: "" }, { t: "#최저무배당(3.00)", c: "lock" }]
+      },
+      {
+        id: 14, league: "세리에A", time: "12/21 04:45",
+        home: "아탈란타", homeRank: "9위", away: "나폴리", awayRank: "10위",
+        odds: [2.35, 3.65, 2.22],
+        foreign: "해외 ▼2.50 / ▼3.75 / ▼2.60",
+        votes: [46.1, 29.4, 24.5],
+        arb: "아브월드 홈70.5% 무17.0% 원12.5% (£40,350)",
+        tags: [{ t: "#트랙3_무분리", c: "track3" }, { t: "#락_무17.0%", c: "lock" }, { t: "#해외홈정배역전", c: "safe" }]
+      }
+    ];
+
+    const PRESETS = {
+      jarvis64: [
+        [0,1],[0],[0],[2],[0,1],[0],[0],[0,1],[1],[0,1],[0],[0],[0,1],[0,1]
+      ],
+      compact32: [
+        [0,1],[0],[0],[1,2],[0,1],[0],[0],[0,1],[1],[0],[0],[0],[0],[0,1]
+      ],
+      autoGold: [
+        [0,1],[0],[0],[2],[1],[0],[0],[0,1],[1],[0,1],[0],[0],[0,1],[0,1]
+      ]
+    };
+
+    const LABELS = ["승", "무", "패"];
+    const SHORT_CLASSES = ["m-home", "m-draw", "m-away"];
+
+    let state = {
+      volumeMan: 300,
+      editVotes: false,
+      activeTab: "board",
+      comboFilter: "gold",
+      activePreset: "jarvis64",
+      votes: DEFAULT_MATCHES.map(m => [...m.votes]),
+      picks: PRESETS.jarvis64.map(p => [...p])
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.picks) && parsed.picks.length === 14) {
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          volumeMan: state.volumeMan,
+          activePreset: state.activePreset,
+          votes: state.votes,
+          picks: state.picks
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("클립보드에 복사되었습니다")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("클립보드에 복사되었습니다");
+      } catch (e) {
+        showToast("복사에 실패했습니다");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatWinners(n) {
+      if (n < 0.1) return n.toFixed(2) + "명";
+      if (n < 10) return n.toFixed(1) + "명";
+      return Math.round(n).toLocaleString() + "명";
+    }
+
+    function formatPayout(totalPool, winners) {
+      const denom = Math.max(1, winners);
+      const per = totalPool / denom;
+      if (per >= 100000000) return (per / 100000000).toFixed(2) + "억 원";
+      return Math.round(per / 10000).toLocaleString() + "만 원";
+    }
+
+    function getTotalCombos() {
+      return state.picks.reduce((acc, p) => acc * p.length, 1);
+    }
+
+    function getSummaryStats() {
+      const totalTickets = state.volumeMan * 10000;
+      const totalCombos = getTotalCombos();
+      if (totalCombos === 0) {
+        return { totalCombos: 0, minW: 0, maxW: 0, medianW: 0, goldCount: 0, combos: [] };
+      }
+
+      // Compute exact min/max in O(14)
+      let minProb = 1;
+      let maxProb = 1;
+      for (let i = 0; i < 14; i++) {
+        const ps = state.picks[i].map(idx => Math.max(0.0001, (state.votes[i][idx] || 0.1) / 100));
+        minProb *= Math.min(...ps);
+        maxProb *= Math.max(...ps);
+      }
+
+      const minW = minProb * totalTickets;
+      const maxW = maxProb * totalTickets;
+
+      if (totalCombos > MAX_ENUM_COMBOS) {
+        const geoW = Math.sqrt(minW * maxW);
+        return {
+          totalCombos,
+          minW,
+          maxW,
+          medianW: geoW,
+          goldCount: null,
+          combos: []
+        };
+      }
+
+      const combos = [];
+      const cur = new Array(14);
+      function dfs(depth, prob) {
+        if (depth === 14) {
+          combos.push({ marks: [...cur], prob, winners: prob * totalTickets });
+          return;
+        }
+        const opts = state.picks[depth];
+        for (let k = 0; k < opts.length; k++) {
+          const idx = opts[k];
+          cur[depth] = idx;
+          const p = Math.max(0.0001, (state.votes[depth][idx] || 0.1) / 100);
+          dfs(depth + 1, prob * p);
+        }
+      }
+      dfs(0, 1);
+
+      combos.sort((a, b) => a.winners - b.winners);
+      const mid = Math.floor(combos.length / 2);
+      const medianW = combos.length % 2 === 1 ? combos[mid].winners : (combos[mid - 1].winners + combos[mid].winners) / 2;
+      const goldCount = combos.filter(c => c.winners >= 1.0 && c.winners <= 10.0).length;
+
+      return { totalCombos, minW, maxW, medianW, goldCount, combos };
+    }
+
+    function renderStats(summary) {
+      const totalSalesKRW = state.volumeMan * 10000 * 1000; // 1표 1,000원
+      const firstPrizePool = CARRYOVER_KRW + totalSalesKRW * 0.25;
+
+      document.getElementById("volLabel").textContent =
+        `${state.volumeMan}만 표 (${(state.volumeMan * 0.1).toFixed(1)}억 원)`;
+      document.getElementById("poolEstimate").textContent =
+        `약 ${(firstPrizePool / 100000000).toFixed(2)}억 원`;
+
+      const combosEl = document.getElementById("statCombos");
+      const costEl = document.getElementById("statCost");
+      const rangeEl = document.getElementById("statRange");
+      const medianEl = document.getElementById("statMedian");
+      const goldEl = document.getElementById("statGoldCount");
+      const goldPctEl = document.getElementById("statGoldPct");
+      const bannerEl = document.getElementById("statusBanner");
+
+      combosEl.textContent = `${summary.totalCombos.toLocaleString()}조합`;
+      const cost = summary.totalCombos * 1000;
+      costEl.textContent = `${cost.toLocaleString()}원` + (cost > 100000 ? " (한도초과)" : "");
+      costEl.style.color = cost > 100000 ? "#f87171" : "";
+
+      if (summary.totalCombos === 0) {
+        rangeEl.textContent = "미완성";
+        medianEl.textContent = "빈 경기 있음";
+        goldEl.textContent = "0 / 0";
+        goldPctEl.textContent = "14경기 선택 필요";
+        bannerEl.className = "status-banner high";
+        bannerEl.textContent = "⚠️ 모든 경기(1~14번)에 최소 1개 이상 마킹하세요";
+        return;
+      }
+
+      if (summary.totalCombos === 1) {
+        rangeEl.textContent = formatWinners(summary.minW);
+      } else {
+        rangeEl.textContent = `${formatWinners(summary.minW).replace("명","")}~${formatWinners(summary.maxW)}`;
+      }
+      medianEl.textContent = `중앙값 ${formatWinners(summary.medianW)}`;
+
+      if (summary.goldCount === null) {
+        goldEl.textContent = "조합 과다";
+        goldPctEl.textContent = `${MAX_ENUM_COMBOS}조합 이하 압축`;
+      } else {
+        const pct = ((summary.goldCount / summary.totalCombos) * 100).toFixed(1);
+        goldEl.textContent = `${summary.goldCount} / ${summary.totalCombos}`;
+        goldPctEl.textContent = `${pct}% 포함`;
+      }
+
+      if (summary.medianW >= 1 && summary.medianW <= 10) {
+        bannerEl.className = "status-banner gold";
+        bannerEl.textContent = "🎯 1~10명 황금구간 정중앙! (이상적인 이변 총량)";
+      } else if (summary.medianW > 10 && summary.medianW <= 30) {
+        bannerEl.className = "status-banner mid";
+        bannerEl.textContent = "📊 중배당 구간 (변수 1~2개 추가 추천)";
+      } else if (summary.medianW > 30) {
+        bannerEl.className = "status-banner high";
+        bannerEl.textContent = "⚠️ 정배 쏠림 구간 (배당 저하 · 이변 단통 추가 필요)";
+      } else {
+        bannerEl.className = "status-banner high";
+        bannerEl.textContent = "🔥 초고배당·이월 구간 (이변 과다 · 1~2경기 정배 완화 권장)";
+      }
+    }
+
+    function renderBoard() {
+      const container = document.getElementById("boardView");
+      container.innerHTML = DEFAULT_MATCHES.map((m, idx) => {
+        const picked = state.picks[idx];
+        const markText = picked.length ? picked.map(p => LABELS[p]).join("") : "미선택";
+        const votes = state.votes[idx];
+
+        const editHtml = state.editVotes ? `
+          <div class="edit-row">
+            ${[0,1,2].map(k => `
+              <input class="edit-input" type="number" step="0.1" min="0.1" max="99.9"
+                data-midx="${idx}" data-k="${k}" value="${votes[k]}" />
+            `).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="match-card">
+            <div class="match-top">
+              <div class="match-meta">
+                <span class="match-num">${m.id}</span>
+                <span>${m.league} · ${m.time}</span>
+              </div>
+              <div class="match-mark-badge">${markText}</div>
+            </div>
+            <div class="match-teams">
+              <div>${m.home} <span class="rank">(${m.homeRank})</span></div>
+              <span class="vs">vs</span>
+              <div><span class="rank">(${m.awayRank})</span> ${m.away}</div>
+            </div>
+            <div class="pick-grid">
+              ${[0,1,2].map(k => {
+                const isSel = picked.includes(k);
+                const selCls = isSel ? (k === 0 ? "sel-home" : k === 1 ? "sel-draw" : "sel-away") : "";
+                return `
+                  <button class="pick-btn ${selCls}" data-midx="${idx}" data-k="${k}">
+                    <span class="pick-head">${LABELS[k]}<span class="odd">${m.odds[k].toFixed(2)}</span></span>
+                    <span class="pick-pct">${Number(votes[k]).toFixed(1)}%</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${editHtml}
+            <div class="arb-line">${m.arb}</div>
+            <div class="foreign-line">${m.foreign}</div>
+            <div class="tags">
+              ${m.tags.map(tg => `<span class="tag ${tg.c}">${tg.t}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const midx = Number(btn.dataset.midx);
+          const k = Number(btn.dataset.k);
+          const cur = state.picks[midx];
+          if (cur.includes(k)) {
+            if (cur.length === 1) {
+              showToast("최소 1개는 선택해야 합니다");
+              return;
+            }
+            state.picks[midx] = cur.filter(x => x !== k);
+          } else {
+            state.picks[midx] = [...cur, k].sort((a, b) => a - b);
+          }
+          state.activePreset = "";
+          saveState();
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll(".edit-input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const midx = Number(inp.dataset.midx);
+          const k = Number(inp.dataset.k);
+          const val = Math.max(0.1, Math.min(99.9, parseFloat(inp.value) || 0.1));
+          state.votes[midx][k] = Number(val.toFixed(1));
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderCombos(summary) {
+      const container = document.getElementById("combosView");
+      const totalSalesKRW = state.volumeMan * 10000 * 1000;
+      const firstPrizePool = CARRYOVER_KRW + totalSalesKRW * 0.25;
+
+      if (summary.totalCombos === 0) {
+        container.innerHTML = `<div class="empty-box">14경기 모두 최소 1개 이상 마킹해야 조합이 생성됩니다.</div>`;
+        return;
+      }
+
+      if (summary.goldCount === null) {
+        container.innerHTML = `
+          <div class="empty-box">
+            현재 <b>${summary.totalCombos.toLocaleString()}조합</b>으로 개별 리스트 표시 한도(${MAX_ENUM_COMBOS}조합)를 초과했습니다.<br/>
+            마킹판에서 투마킹을 줄여 <b>64~128조합</b> 이하로 압축해 주세요.
+          </div>
+        `;
+        return;
+      }
+
+      const list = state.comboFilter === "gold"
+        ? summary.combos.filter(c => c.winners >= 1.0 && c.winners <= 10.0)
+        : summary.combos;
+
+      const headerHtml = `
+        <div class="filter-bar">
+          <div class="filter-chips">
+            <button class="chip ${state.comboFilter === "gold" ? "active" : ""}" data-cf="gold">🎯 1~10명만 (${summary.goldCount})</button>
+            <button class="chip ${state.comboFilter === "all" ? "active" : ""}" data-cf="all">전체 (${summary.totalCombos})</button>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">예상인원 낮은순</span>
+        </div>
+      `;
+
+      if (!list.length) {
+        container.innerHTML = headerHtml + `
+          <div class="empty-box">
+            현재 마킹 안에 <b>1~10명 구간</b> 조합이 없습니다.<br/>
+            상단의 <b>🎯 1~10명 자동추천</b> 버튼을 누르거나 무승부·역배 변수를 조절해 보세요.
+          </div>
+        `;
+      } else {
+        const displayList = list.slice(0, 120);
+        const cardsHtml = displayList.map((c, i) => {
+          const isGold = c.winners >= 1.0 && c.winners <= 10.0;
+          const cls = isGold ? "" : (c.winners > 10 ? "mid" : "low");
+          const oneLine = c.marks.map((m, idx) => `${idx + 1}.${LABELS[m]}`).join(" / ");
+          return `
+            <div class="combo-card ${isGold ? "gold" : ""}">
+              <div class="combo-top">
+                <div class="combo-winners ${cls}">#${i + 1} · 1등 예상 ${formatWinners(c.winners)}</div>
+                <div class="combo-payout">예상 ${formatPayout(firstPrizePool, c.winners)}</div>
+              </div>
+              <div class="combo-marks">
+                ${c.marks.map((m, idx) => `
+                  <div class="mark-cell ${SHORT_CLASSES[m]}" title="${idx + 1}번">${LABELS[m]}</div>
+                `).join("")}
+              </div>
+              <div class="combo-footer">
+                <span>지지율 ${(c.prob * 100).toFixed(5)}%</span>
+                <button class="mini-copy" data-line="${oneLine}">1줄 복사</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const moreNote = list.length > 120
+          ? `<div class="empty-box" style="padding:12px;">상위 120개 조합만 표시했습니다 (총 ${list.length}개)</div>`
+          : "";
+
+        container.innerHTML = headerHtml + cardsHtml + moreNote;
+      }
+
+      container.querySelectorAll(".chip").forEach(ch => {
+        ch.addEventListener("click", () => {
+          state.comboFilter = ch.dataset.cf;
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll(".mini-copy").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.line));
+      });
+    }
+
+    function renderPresetButtons() {
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const p = btn.dataset.preset;
+        btn.classList.toggle("active", p === state.activePreset);
+      });
+    }
+
+    function renderAll() {
+      const summary = getSummaryStats();
+      renderStats(summary);
+      renderPresetButtons();
+
+      const boardEl = document.getElementById("boardView");
+      const combosEl = document.getElementById("combosView");
+      const tabBoard = document.getElementById("tabBoard");
+      const tabCombos = document.getElementById("tabCombos");
+      const switchBtn = document.getElementById("switchViewBtn");
+      const editBtn = document.getElementById("editVoteBtn");
+
+      editBtn.textContent = state.editVotes ? "국투수정 ON" : "국투수정 OFF";
+      editBtn.classList.toggle("on", state.editVotes);
+
+      if (state.activeTab === "board") {
+        boardEl.style.display = "block";
+        combosEl.style.display = "none";
+        tabBoard.classList.add("active");
+        tabCombos.classList.remove("active");
+        switchBtn.textContent = "조합 분석 →";
+        renderBoard();
+      } else {
+        boardEl.style.display = "none";
+        combosEl.style.display = "block";
+        tabBoard.classList.remove("active");
+        tabCombos.classList.add("active");
+        switchBtn.textContent = "← 마킹판으로";
+        renderCombos(summary);
+      }
+    }
+
+    // Event bindings
+    document.getElementById("volSlider").addEventListener("input", (e) => {
+      state.volumeMan = Number(e.target.value);
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        if (key === "public14") {
+          state.picks = state.votes.map(v => [v.indexOf(Math.max(...v))]);
+          state.activePreset = "public14";
+          showToast("대중 정배 14단통 적용");
+        } else if (key === "reset") {
+          state.votes = DEFAULT_MATCHES.map(m => [...m.votes]);
+          state.picks = PRESETS.jarvis64.map(p => [...p]);
+          state.volumeMan = 300;
+          state.activePreset = "jarvis64";
+          document.getElementById("volSlider").value = 300;
+          localStorage.removeItem(STORAGE_KEY);
+          showToast("기본 76회차 설정으로 초기화");
+        } else if (PRESETS[key]) {
+          state.picks = PRESETS[key].map(p => [...p]);
+          state.activePreset = key;
+          showToast(btn.textContent.trim() + " 적용");
+        }
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.getElementById("tabBoard").addEventListener("click", () => {
+      state.activeTab = "board";
+      renderAll();
+    });
+
+    document.getElementById("tabCombos").addEventListener("click", () => {
+      state.activeTab = "combos";
+      renderAll();
+    });
+
+    document.getElementById("switchViewBtn").addEventListener("click", () => {
+      state.activeTab = state.activeTab === "board" ? "combos" : "board";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    });
+
+    document.getElementById("editVoteBtn").addEventListener("click", () => {
+      state.editVotes = !state.editVotes;
+      if (state.editVotes) state.activeTab = "board";
+      renderAll();
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const total = getTotalCombos();
+      const line = state.picks.map((p, idx) => `${idx + 1}.${p.map(k => LABELS[k]).join("")}`).join(" / ");
+      copyText(`[76회차 ${total}조합] ${line}`);
+    });
+
+    // Init
+    loadState();
+    document.getElementById("volSlider").value = state.volumeMan;
+    renderAll();
+  </script>
+</body>
+</html>
