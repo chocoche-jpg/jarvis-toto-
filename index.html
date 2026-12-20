@@ -151,7 +151,7 @@
       font-size: 12.5px;
       font-weight: 700;
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       border: 1px solid var(--border);
       background: var(--card);
     }
@@ -172,6 +172,52 @@
       background: rgba(239, 68, 68, 0.13);
       border-color: rgba(239, 68, 68, 0.42);
       color: #fca5a5;
+    }
+
+    /* Defense Alert Bar */
+    .defense-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .def-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .def-pill strong {
+      display: block;
+      font-size: 14px;
+      margin-top: 2px;
+      color: #e2e8f0;
+    }
+
+    .def-pill.alert {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .def-pill.alert strong {
+      color: #f87171;
+    }
+
+    .def-pill.ok {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.08);
+      color: #6ee7b7;
+    }
+
+    .def-pill.ok strong {
+      color: #34d399;
     }
 
     /* Slider Card */
@@ -247,6 +293,12 @@
       color: #34d399;
     }
 
+    .preset-btn.shield-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
     .preset-btn.danger-btn {
       background: rgba(239, 68, 68, 0.1);
       border-color: rgba(239, 68, 68, 0.35);
@@ -314,6 +366,11 @@
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
+    }
+
+    .match-card.warn-card {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.18) inset;
     }
 
     .match-top {
@@ -466,6 +523,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
+      align-items: center;
     }
 
     .tag {
@@ -494,6 +552,39 @@
       background: var(--green-soft);
       color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .tag.purple {
+      background: var(--purple-soft);
+      color: #ddd6fe;
+      border-color: rgba(139, 92, 246, 0.45);
+    }
+
+    .quick-fix-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11px;
+      color: #fecaca;
+      justify-content: space-between;
+    }
+
+    .quick-fix-btn {
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Combination Extractor Tab */
@@ -715,6 +806,12 @@
 
     <div class="status-banner" id="statusBanner">계산 중...</div>
 
+    <div class="defense-bar">
+      <div class="def-pill" id="defHighPill">초고쏠림 단통<strong id="defHighCnt">0건</strong></div>
+      <div class="def-pill" id="defAwayPill">단통패 무락<strong id="defAwayCnt">0건</strong></div>
+      <div class="def-pill" id="defUpsetPill">역배 이변주의<strong id="defUpsetCnt">0건</strong></div>
+    </div>
+
     <div class="slider-card">
       <div class="slider-top">
         <span class="label">예상 발매량</span>
@@ -729,6 +826,7 @@
 
     <div class="presets">
       <button class="preset-btn active" data-preset="jarvis64">자비스 64조합</button>
+      <button class="preset-btn shield-btn" data-preset="contrarian64">🛡 역발상 방어</button>
       <button class="preset-btn" data-preset="compact32">32조합 압축</button>
       <button class="preset-btn gold-btn" data-preset="autoGold">🎯 1~10명 자동추천</button>
       <button class="preset-btn" data-preset="public14">대중 정배 14단통</button>
@@ -757,7 +855,7 @@
   <div class="toast" id="toast">복사되었습니다</div>
 
   <script>
-    const STORAGE_KEY = "jarvis_toto_76_v1";
+    const STORAGE_KEY = "jarvis_toto_76_v2";
     const CARRYOVER_KRW = 477230000; // 4억 7,723만 원
     const MAX_ENUM_COMBOS = 2048;
 
@@ -894,6 +992,9 @@
       jarvis64: [
         [0,1],[0],[0],[2],[0,1],[0],[0],[0,1],[1],[0,1],[0],[0],[0,1],[0,1]
       ],
+      contrarian64: [
+        [0,1],[0,1],[0],[1,2],[0,1],[0],[0],[0,1],[1],[0],[0],[0],[0],[0,1]
+      ],
       compact32: [
         [0,1],[0],[0],[1,2],[0,1],[0],[0],[0,1],[1],[0],[0],[0],[0],[0,1]
       ],
@@ -969,6 +1070,61 @@
       document.body.removeChild(ta);
     }
 
+    // 승무패 14경기 전용 역발상 방어 판독 로직
+    function analyzeDefense(votes, picked) {
+      const vH = Number(votes[0] || 0);
+      const vD = Number(votes[1] || 0);
+      const vA = Number(votes[2] || 0);
+      const maxV = Math.max(vH, vD, vA);
+      const maxIdx = [vH, vD, vA].indexOf(maxV);
+
+      const isSingle = picked.length === 1;
+      const singleIdx = isSingle ? picked[0] : -1;
+
+      // 1) 초고쏠림 폭파 경보 (국투 75% 이상 + 단통 고정)
+      const highCrowd = maxV >= 75.0;
+      const highCrowdSingle = highCrowd && isSingle && singleIdx === maxIdx;
+
+      // 2) 비정배 단통 패 차단 락 (패 단통 + 무 투표율 25% 이상)
+      const awaySingleDrawLock = isSingle && singleIdx === 2 && vD >= 25.0;
+
+      // 3) 비인기 역배(15~22%) 이변 경보 (특히 무 30% 이상이거나 반대편 과쏠림)
+      const awayUpsetRisk = vA >= 15.0 && vA <= 22.0 && (vH + vD) >= 78.0;
+      const upsetRisk = awayUpsetRisk && isSingle && singleIdx === 0;
+
+      const extraTags = [];
+      if (highCrowd) extraTags.push({ t: `#초고쏠림_폭파주의(${maxV.toFixed(1)}%)`, c: "lock" });
+      if (awaySingleDrawLock) extraTags.push({ t: `#단통패_무락(무${vD.toFixed(1)}%)`, c: "lock" });
+      if (awayUpsetRisk) extraTags.push({ t: `#역배주의(원${vA.toFixed(1)}%)`, c: "purple" });
+
+      return {
+        highCrowd,
+        highCrowdSingle,
+        awaySingleDrawLock,
+        awayUpsetRisk,
+        upsetRisk,
+        vD,
+        vA,
+        maxV,
+        maxIdx,
+        extraTags,
+        hasActiveAlert: highCrowdSingle || awaySingleDrawLock || upsetRisk
+      };
+    }
+
+    function getDefenseTotals() {
+      let highCnt = 0;
+      let awayCnt = 0;
+      let upsetCnt = 0;
+      for (let i = 0; i < 14; i++) {
+        const d = analyzeDefense(state.votes[i], state.picks[i]);
+        if (d.highCrowdSingle) highCnt++;
+        if (d.awaySingleDrawLock) awayCnt++;
+        if (d.upsetRisk) upsetCnt++;
+      }
+      return { highCnt, awayCnt, upsetCnt };
+    }
+
     function formatWinners(n) {
       if (n < 0.1) return n.toFixed(2) + "명";
       if (n < 10) return n.toFixed(1) + "명";
@@ -993,7 +1149,6 @@
         return { totalCombos: 0, minW: 0, maxW: 0, medianW: 0, goldCount: 0, combos: [] };
       }
 
-      // Compute exact min/max in O(14)
       let minProb = 1;
       let maxProb = 1;
       for (let i = 0; i < 14; i++) {
@@ -1007,14 +1162,7 @@
 
       if (totalCombos > MAX_ENUM_COMBOS) {
         const geoW = Math.sqrt(minW * maxW);
-        return {
-          totalCombos,
-          minW,
-          maxW,
-          medianW: geoW,
-          goldCount: null,
-          combos: []
-        };
+        return { totalCombos, minW, maxW, medianW: geoW, goldCount: null, combos: [] };
       }
 
       const combos = [];
@@ -1043,7 +1191,7 @@
     }
 
     function renderStats(summary) {
-      const totalSalesKRW = state.volumeMan * 10000 * 1000; // 1표 1,000원
+      const totalSalesKRW = state.volumeMan * 10000 * 1000;
       const firstPrizePool = CARRYOVER_KRW + totalSalesKRW * 0.25;
 
       document.getElementById("volLabel").textContent =
@@ -1063,6 +1211,18 @@
       const cost = summary.totalCombos * 1000;
       costEl.textContent = `${cost.toLocaleString()}원` + (cost > 100000 ? " (한도초과)" : "");
       costEl.style.color = cost > 100000 ? "#f87171" : "";
+
+      // 방어 경보 카운터 업데이트
+      const def = getDefenseTotals();
+      const setPill = (pillId, cntId, cnt) => {
+        const pill = document.getElementById(pillId);
+        document.getElementById(cntId).textContent = `${cnt}건`;
+        pill.classList.toggle("alert", cnt > 0);
+        pill.classList.toggle("ok", cnt === 0);
+      };
+      setPill("defHighPill", "defHighCnt", def.highCnt);
+      setPill("defAwayPill", "defAwayCnt", def.awayCnt);
+      setPill("defUpsetPill", "defUpsetCnt", def.upsetCnt);
 
       if (summary.totalCombos === 0) {
         rangeEl.textContent = "미완성";
@@ -1111,6 +1271,7 @@
         const picked = state.picks[idx];
         const markText = picked.length ? picked.map(p => LABELS[p]).join("") : "미선택";
         const votes = state.votes[idx];
+        const def = analyzeDefense(votes, picked);
 
         const editHtml = state.editVotes ? `
           <div class="edit-row">
@@ -1121,8 +1282,34 @@
           </div>
         ` : "";
 
+        const allTags = [...m.tags, ...def.extraTags];
+
+        let fixHtml = "";
+        if (def.awaySingleDrawLock) {
+          fixHtml = `
+            <div class="quick-fix-row">
+              <span>🛡 무 ${def.vD.toFixed(1)}% 생존 구간 · 패 단통 위험</span>
+              <button class="quick-fix-btn" data-fix="drawAway" data-midx="${idx}">무패(X2) 승격</button>
+            </div>
+          `;
+        } else if (def.highCrowdSingle) {
+          fixHtml = `
+            <div class="quick-fix-row">
+              <span>⚠️ 국투 ${def.maxV.toFixed(1)}% 초고쏠림 단통</span>
+              <button class="quick-fix-btn" data-fix="addDraw" data-midx="${idx}">승무 방어</button>
+            </div>
+          `;
+        } else if (def.upsetRisk) {
+          fixHtml = `
+            <div class="quick-fix-row">
+              <span>🔄 원정 ${def.vA.toFixed(1)}% 이변 주의 구간</span>
+              <button class="quick-fix-btn" data-fix="addAway" data-midx="${idx}">승패 방어</button>
+            </div>
+          `;
+        }
+
         return `
-          <div class="match-card">
+          <div class="match-card ${def.hasActiveAlert ? "warn-card" : ""}">
             <div class="match-top">
               <div class="match-meta">
                 <span class="match-num">${m.id}</span>
@@ -1151,8 +1338,9 @@
             <div class="arb-line">${m.arb}</div>
             <div class="foreign-line">${m.foreign}</div>
             <div class="tags">
-              ${m.tags.map(tg => `<span class="tag ${tg.c}">${tg.t}</span>`).join("")}
+              ${allTags.map(tg => `<span class="tag ${tg.c}">${tg.t}</span>`).join("")}
             </div>
+            ${fixHtml}
           </div>
         `;
       }).join("");
@@ -1170,6 +1358,28 @@
             state.picks[midx] = cur.filter(x => x !== k);
           } else {
             state.picks[midx] = [...cur, k].sort((a, b) => a - b);
+          }
+          state.activePreset = "";
+          saveState();
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll(".quick-fix-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const midx = Number(btn.dataset.midx);
+          const fix = btn.dataset.fix;
+          if (fix === "drawAway") {
+            state.picks[midx] = [1, 2];
+            showToast(`${midx + 1}번 무·패(X2)로 승격했습니다`);
+          } else if (fix === "addDraw") {
+            const set = new Set([...state.picks[midx], 1]);
+            state.picks[midx] = Array.from(set).sort((a, b) => a - b);
+            showToast(`${midx + 1}번 무 방어 추가했습니다`);
+          } else if (fix === "addAway") {
+            const set = new Set([...state.picks[midx], 2]);
+            state.picks[midx] = Array.from(set).sort((a, b) => a - b);
+            showToast(`${midx + 1}번 역배(패) 방어 추가했습니다`);
           }
           state.activePreset = "";
           saveState();
